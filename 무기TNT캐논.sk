@@ -1,0 +1,138 @@
+#제작 박서준
+#github ppony0520
+#이부분을 지우셔도 됩니다. 하지만 자신이 작성하였다고 주장하지 말아주세요!
+
+on right click with blast furnace:
+    if event-item's name is "&6TNT캐논":
+        cancel event
+        if player is not sneaking:
+            #3발사!
+            if player's world contains "world": 
+                if {무기::tnt캐논::사용가능::야생} is true:
+                    set {_청크} to chunk of location of event-entity
+                    set {_청크주인놈} to {region.chunk::%{_청크}%::owner}
+                    if {region.chunk::%{_청크}%::owner} is set:
+                        if {땅규칙::폭발허용::%{_청크주인놈}%} is not false:
+                            set {무기::%player%::tnt캐논::발사가능} to true
+                        else:
+                            set {무기::%player%::tnt캐논::발사가능} to false                     
+                    if {region.chunk::%{_청크}%::owner} is not set:
+                        set {무기::%player%::tnt캐논::발사가능} to true
+                    else:
+                        set {무기::%player%::tnt캐논::발사가능} to false
+                else:
+                    send "&8[&6무기-TNT캐논&8] &c관리자가 %player's world%에서 쓸 수 없도록 설정했습니다." to player
+                    stop
+            else if player's world contains "pvp":            
+                set {무기::%player%::tnt캐논::발사가능} to true
+            else:
+                set {무기::%player%::tnt캐논::발사가능} to false
+
+            if {무기::%player%::tnt캐논::장전된거} > 0:
+                if {무기::%player%::tnt캐논::발사가능} is true:
+                    if {무기::%player%::tnt캐논::쿨타임} is not set:
+                        set {무기::%player%::tnt캐논::쿨타임} to 3
+                        #set {무기::%player%::tnt캐논::발사됨} to true
+                        shoot minecart with tnt from player at speed 3
+                        remove 1 from {무기::%player%::tnt캐논::장전된거}
+#                        shoot minecart with tnt from player at speed 3
+#                        remove 1 from {무기::%player%::tnt캐논::장전된거}
+                        wait for 5 second
+                        delete {무기::%player%::tnt캐논::쿨타임} #r
+                    else:
+                        send "&c아직 쿨타임이 남았습니다!" to player #PLAYER
+                    wait for 1 second
+                    delete {무기::%player%::tnt캐논::발사됨}
+                else:
+                    send "&8[&6무기-TNT캐논&8] &c이곳에서는 폭발이 허용되지 않습니다." to player     
+#                    send "&c이곳에선 발사할 수 없습니다" to player
+            else:
+                send "&8[&6무기-TNT캐논&8] &cTNT가 부족합니다" to player
+        else:
+            open chest inventory named "총알 장전 - TNT캐논" with 5 rows to player
+            set {_num::%player%} to 0 #XXX0를 o을 플레이어로?
+            loop 45 times:
+                set slot {_num::%player%} of player's current inventory to black stained glass pane named " "
+                add 1 to {_num::%player%}
+            set slot 12 and 13 and 14 and 21 and 22 and 23 and 30 and 31 and 32 of player's current inventory to air
+            set slot 0 of player's current inventory to barrier named "취소"#curr1
+            set slot 17 of player's current inventory to green stained glass pane named "이렇게 장전"# with lore "&c*다시 뺄 수 없습니다!"
+            set slot 35 of player's current inventory to red stained glass pane named "TNT회수" with lore "현재 장전돼있는 TNT를 전부 회수합니다."
+            #set slot 12 and 13 and 14 and 21 and 22 and 23 and 30 and 31 and 32 i
+
+#on explosion:
+##    if attacker's world is nather: 
+#    loop all players:
+#        if {무기::%loop-player%::tnt캐논::발사됨} is set:
+#            cancel block break
+
+
+on inventory close:
+    if event-inventory's name is "총알 장전 - TNT캐논":
+        if {무기::%player%::tnt캐논::장전완료} is not set:
+            give amount of tnt in event-inventory of tnt to player #gve
+            send "&8[&6무기-TNT캐논&8] &f장전을 취소했습니다." to player
+        else:
+            delete {무기::%player%::tnt캐논::장전완료}
+
+on inventory click:
+    if player's current inventory's name is "총알 장전 - TNT캐논":
+        if clicked inventory is player's inventory:
+            if event-item is not tnt:
+#            set {_이밴트아이템::%player%} to event-item
+#            if {_이밴트아이템::%player%} is not "<none>":
+                cancel event
+                #send "%event-item% %{_이밴트아이템::%player%}%" to player
+                send "&8[&6무기-TNT캐논&8] &cTNT캐논에는 TNT만 넣을 수 있습니다" to player
+
+
+        if event-inventory's name is "총알 장전 - TNT캐논":
+            if clicked slot is 12 or 13 or 14 or 21 or 22 or 23 or 30 or 31 or 32:
+                #loop
+                if event-item is tnt:
+                    give amount of clicked slot of tnt to player
+                    send "&8[&6무기-TNT캐논&8] &aTNT %amount of clicked slot%&f개를 다시 인밴토리에 넣었습니다." to player
+                    loop 53 times:
+                        if clicked slot is {_why}:
+                            #send "%{_why}%"
+                            stop this loop
+                        add 1 to {_why}
+                    set slot {_why} of player's current inventory to air
+                else:
+                    send "&8[&6무기-TNT캐논&8] &fTNT를 장전슬롯에 넣었습니다. 넣은 TNT를 눌러 뺼 수 있습니다." to player
+
+            if clicked slot is 35:
+                execute console command "give %player% tnt %{무기::%player%::tnt캐논::장전된거}%"
+                delete {무기::%player%::tnt캐논::장전된거}
+
+            if clicked slot is 17:
+                if event-inventory is player's current inventory:
+                    if amount of tnt in player's current inventory > 0:
+                        send "장전" to player
+                        if {무기::%player%::tnt캐논::장전된거} is not set:
+                            set {무기::%player%::tnt캐논::장전된거} to amount of tnt in player's current inventory  
+                        else:
+                            add amount of tnt in player's current inventory to {무기::%player%::tnt캐논::장전된거}
+                        #send "%{무기::%player%::tnt캐논::장전된거}%" to player
+
+                        send "&8[&6무기-TNT캐논&8] &a%amount of tnt in player's current inventory%개의 TNT를 장전했습니다! (현재 : %{무기::%player%::tnt캐논::장전된거}%)" to player
+                        set {무기::%player%::tnt캐논::장전완료} to true
+                        close player's inventory
+    #                        send "&8[&6무기-TNT캐논&8] &a%amount of tnt in player's current inventory%개의 TNT를 장전했습니다!" to player
+                    else:
+                        send "&8[&6무기-TNT캐논&8] &c뭘 장전해요 아무것도 없구먼" to player
+
+            if clicked slot is not 12 or 13 or 14 or 21 or 22 or 23 or 30 or 31 or 32:
+                if event-inventory is player's current inventory:
+                    cancel event
+
+            #send "%event-slot's number%" to player
+
+#            set {_why} to 0
+#            loop 53 times:
+#                if clicked slot is {_why}:
+#                    send "%{_why}%"
+#                add 1 to {_why}
+#
+#            if clicked slot is 12 or 13 or 14 or 21 or 22 or 23 or 30 or 31 or 32:
+#                send "aaa" to player

@@ -1,0 +1,4 @@
+every 1 second:
+    loop all players:
+        if loop-player is holding blast furnace named "&6TNT캐논":
+            send actionbar "&6[&a장전된 TNT : %{무기::%loop-player%::tnt캐논::장전된거}%&6]            &f|             &6Shift+우클릭 &f- &a장전 &f| &6우클릭 &f- &a발사" to loop-player# for 10 second
